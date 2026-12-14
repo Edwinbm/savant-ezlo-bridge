@@ -1,0 +1,33 @@
+name: Pruebas
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  pruebas:
+    name: ${{ matrix.os }} · Ruby ${{ matrix.ruby }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, ruby: "2.7" }
+          - { os: ubuntu-latest, ruby: "3.3" }
+          - { os: macos-latest, ruby: "3.3" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.ruby }}
+      - name: Sintaxis de Ruby y Bash
+        run: |
+          for f in bridge/*.rb herramientas/*.rb; do ruby -c "$f"; done
+          for f in bridge/*.sh mantenimiento/*.sh; do bash -n "$f"; done
+      - name: ShellCheck (errores)
+        if: runner.os == 'Linux'
+        run: shellcheck -S error bridge/*.sh mantenimiento/*.sh
+      - name: Pruebas del Script Bridge
+        run: ruby tests/test_rubi_server.rb

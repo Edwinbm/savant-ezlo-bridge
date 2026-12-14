@@ -1,0 +1,9 @@
+.DS_Store
+*.log
+.ezlo/
+config.json
+token_cache.json
+*.rpmConfig/
+ezloDeviceIDs_*.txt
+*.key
+.env
